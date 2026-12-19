@@ -10,11 +10,14 @@
 </head>
 <body>
 <main class="room" id="room">
- <div class="vignette"></div>
- <header class="hud"><div><h1>THE MIDNIGHT FILE</h1><p id="case-id"></p></div><div class="controls"><button id="sound" aria-pressed="false">Rain sound: off</button><button id="new-case">New case</button></div></header>
+ <div class="scene-viewport" id="scene-viewport">
+  <div class="scene" id="scene">
+   <div class="desk" id="desk" aria-label="Evidence on your desk"></div>
+  </div>
+ </div>
+ <header class="hud"><div><h1>THE MIDNIGHT FILE</h1><p id="case-id"></p></div><div class="controls"><button id="labels" aria-pressed="false">Show labels</button><button id="sound" aria-pressed="false">Rain sound: off</button><button id="new-case">New case</button></div></header>
  <div class="clock">01:17 <span>AM</span></div>
- <div class="desk" id="desk" aria-label="Evidence on your desk"></div>
- <p class="instruction" id="instruction">Pick up a paper to examine it. <span>Esc to put it down.</span></p>
+ <p class="instruction" id="instruction">Hover over a file to identify it. Click to pick it up. <span>Esc to put it down.</span></p>
 </main>
 <dialog id="reader" aria-labelledby="doc-title">
  <div class="reader-top"><span id="reader-label">EVIDENCE COPY</span><button id="put-down">Put paper down ✕</button></div>

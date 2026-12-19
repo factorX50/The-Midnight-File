@@ -12,30 +12,34 @@ function startCase(ask=true){
  if(!sequence.length){sequence=shuffle(scenarios.map((_,i)=>i));if(sequence[0]===lastIndex)[sequence[0],sequence[1]]=[sequence[1],sequence[0]]}
  lastIndex=sequence.shift(); current=makeCase(lastIndex);
  document.getElementById('case-id').textContent=current.id+' / '+current.s.type.toUpperCase();
- document.getElementById('instruction').innerHTML='Pick up a paper to examine it. <span>Esc to put it down.</span>';
+ document.getElementById('instruction').innerHTML='Hover over a file to identify it. Click to pick it up. <span>Esc to put it down.</span>';
  buildDesk();
  announcement.textContent='New investigation: '+current.s.title+'. '+current.s.type+' at '+current.s.site;
 }
 function buildDesk(){
+ // Photo-mapped evidence: each polygon follows the paper's silhouette in the artwork.
  const files=[
- ['brief','folder','Case report','01 / Incident'],
- ['directory','folder','Suspect registry','02 / Confidential'],
- ['phone','','Phone records','03 / Call transcript'],
- ['activity','',''+current.s.activity,'04 / Location records'],
- ['photo','photo','Scene photograph','05 / Photo'],
- ['interviews','','Interview transcripts','06 / Statements'],
- ['paper','',''+current.s.paper,'07 / Paper trail'],
- ['notes','notes','My notebook','08 / Personal'],
- ['accuse','form','Final accusation','09 / Submit report']
+ ['brief','Case report / start here',132,414,413,226,'29% 1%,94% 4%,100% 20%,86% 91%,75% 98%,8% 97%,0% 87%,4% 73%'],
+ ['directory','Suspect registry',542,450,355,193,'69% 0%,70% 15%,98% 20%,94% 96%,1% 98%,0% 92%,20% 25%'],
+ ['phone','Phone records',953,478,290,171,'1% 2%,71% 6%,100% 93%,84% 98%,10% 97%,4% 74%'],
+ ['activity',current.s.activity,1236,473,309,171,'0% 14%,60% 4%,66% 0%,70% 9%,73% 6%,99% 91%,92% 99%,19% 96%'],
+ ['photo','Scene photographs',5,640,401,254,'36% 0%,81% 1%,85% 14%,100% 15%,94% 41%,99% 73%,85% 88%,72% 98%,1% 99%,4% 83%,0% 63%,12% 35%'],
+ ['interviews','Interview transcripts',391,644,342,253,'26% 5%,85% 0%,95% 10%,92% 22%,100% 93%,84% 99%,15% 98%,0% 91%,11% 58%'],
+ ['paper',current.s.paper,750,649,325,255,'14% 16%,40% 1%,54% 6%,64% 1%,86% 22%,90% 51%,100% 83%,77% 91%,34% 99%,6% 88%,1% 59%'],
+ ['notes','My notebook',1060,657,294,227,'0% 7%,65% 0%,100% 85%,97% 96%,25% 100%'],
+ ['accuse','Final accusation',1293,648,379,222,'1% 4%,64% 2%,100% 89%,100% 97%,25% 100%']
  ];
- const angles=[-5,3,-2,5,-5,4,-4,4,-2];
  desk.innerHTML='';
- files.forEach(([id,style,label,small],i)=>{
-  const b=document.createElement('button');b.className='file '+style;b.dataset.file=id;b.style.setProperty('--tilt',angles[i]+'deg');b.style.setProperty('--brightness',String(.94-i*.014));b.style.setProperty('--photo',photoPosition());
-  b.innerHTML='<span class="small">'+esc(small)+'</span>'+(id==='photo'?'<span class="preview"></span>':'')+'<span class="label">'+esc(label)+'</span><span class="lines"></span>'+(id==='brief'?'<span class="stamp">UNRESOLVED</span>':id==='accuse'?'<span class="stamp">REPORT</span>':'');
+ for(const [id,label,x,y,w,h,poly] of files){
+  const b=document.createElement('button');
+  b.className='file';b.dataset.file=id;
+  b.style.setProperty('--x',x/1672*100+'%');b.style.setProperty('--y',y/941*100+'%');
+  b.style.setProperty('--w',w/1672*100+'%');b.style.setProperty('--h',h/941*100+'%');
+  b.style.setProperty('--shape','polygon('+poly+')');
+  b.innerHTML='<span class="label">'+esc(label)+'</span>';
   b.setAttribute('aria-label','Pick up '+label);
   b.addEventListener('click',()=>openFile(id,b));desk.appendChild(b);
- });
+ }
 }
 function openFile(id,btn){
  active=id;lastButton=btn||lastButton;
@@ -76,6 +80,9 @@ paper.addEventListener('click',e=>{if(e.target.id==='next-case')startCase(false)
 document.getElementById('put-down').addEventListener('click',()=>reader.close());
 reader.addEventListener('click',e=>{if(e.target===reader){const r=reader.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)reader.close()}});
 reader.addEventListener('close',()=>{active=null;if(lastButton?.isConnected)lastButton.focus({preventScroll:true});announcement.textContent='Paper returned to desk.'});
+document.getElementById('labels').addEventListener('click',e=>{
+ const on=desk.classList.toggle('show-labels');e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'Hide labels':'Show labels';
+});
 document.getElementById('new-case').addEventListener('click',()=>startCase());
 let audioCtx=null,noise=null,gain=null;
 document.getElementById('sound').addEventListener('click',async e=>{

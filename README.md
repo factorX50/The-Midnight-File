@@ -1,4 +1,4 @@
-# The Midnight File — Apartment Desk Edition
+# The Midnight File — Photorealistic Desk Edition
 
 A first-person browser detective game. Sit at a dim apartment desk and pick up case papers, telephone logs, records, photos and your notebook. Each new case is randomized locally in the browser, with five suspects and a unique evidence-backed conclusion.
 
@@ -16,6 +16,6 @@ Extract this ZIP. Open `index.html` in a modern browser; no installation or serv
 Eight original case templates: lakeside cabin murder, roadside motel disappearance, yacht sabotage, theater blackmail, mountain lodge suspicious death, gallery art theft, desert camping kidnapping, passenger ferry fraud. Each location includes its own records, story, roles, motive possibilities, generated times and identifiers. Names, culprit, evidence membership and row order change per case. Locations cycle in a shuffled order during the session.
 
 ## Controls
-Click/tap papers to lift them up. Use Put paper down or Escape to return to the desk. Start with the case report, cross-reference records using the registry, and submit the suspect plus three supporting record numbers. Notes persist during the current investigation. Optional synthetic rain audio is off by default.
+Click/tap the real-looking evidence pictured on the desk to lift up its readable document. Hover over the papers to identify them or toggle Show labels. On portrait phones, swipe sideways to access the entire desk. Use Put paper down or Escape to return to the desk. Start with the case report, cross-reference records using the registry, and submit the suspect plus three supporting record numbers. Notes persist during the current investigation. Optional synthetic rain audio is off by default.
 
-All stories and locations are fictional. Scene photos and apartment background are original generated artwork. The pictures are contextual, not decisive evidence. All eight case types use an evidence-intersection deduction mechanic, with setting-specific records. Because this is a client-side game, its solution can be inspected in browser developer tools; it is not secure multiplayer.
+All stories and locations are fictional. Scene photos and the static apartment desk artwork are original generated artwork. The evidence is accessed through interactive regions over the nine visible physical document groups; picking up a document opens the generated readable copy. The pictures are contextual, not decisive evidence. All eight case types use an evidence-intersection deduction mechanic, with setting-specific records. Because this is a client-side game, its solution can be inspected in browser developer tools; it is not secure multiplayer.
