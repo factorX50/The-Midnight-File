@@ -1,6 +1,6 @@
 # The Midnight File
 
-A self-contained, randomized browser murder-mystery game. Each new case generates a different victim, suspects, extensions, badge IDs, timeline, phone records, access logs, paperwork, and culprit. The evidence is generated as one consistent puzzle.
+A self-contained, randomized browser murder-mystery game presented from a first-person viewpoint at a detective’s desk in a dim apartment. The dark room, weak desk-lamp glow, and worn desk frame the evidence interface. Each new case generates a different victim, suspects, extensions, badge IDs, timeline, phone records, access logs, paperwork, and culprit. The evidence is generated as one consistent puzzle.
 
 ## Play locally
 Open `index.html` in any modern browser. No install, server, API key, or account is required.
