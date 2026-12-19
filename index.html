@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Midnight File — A Randomized Murder Mystery</title>
+<style>
+:root{--bg:#101216;--panel:#1a1e25;--panel2:#222832;--ink:#ece9e1;--muted:#a5a8ad;--red:#bd554d;--gold:#d8b56d;--line:#343b46;--green:#8ab69a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#202630 0,#101216 45%);color:var(--ink);font:16px/1.55 Georgia,serif}
+header{padding:30px 22px 22px;border-bottom:1px solid var(--line);background:#11151bdc}
+.wrap{max-width:1100px;margin:auto}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:.08em;text-transform:uppercase;margin:0;color:#f4eee2}header p{color:var(--muted);margin:8px 0 0}
+.kicker{font:700 .72rem/1.2 Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+main{max-width:1100px;margin:24px auto;padding:0 18px 60px}.topbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+button{background:var(--red);color:white;border:0;padding:11px 16px;font:700 .83rem Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;border-radius:3px}
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--ink)}button:hover{filter:brightness(1.15)}
+.casehead{background:linear-gradient(120deg,#252a32,#171b22);border:1px solid var(--line);padding:22px;border-left:4px solid var(--red);margin-bottom:18px}
+.casehead h2{margin:5px 0;font-size:1.55rem}.casehead p{margin:7px 0;color:#c5c6c7}
+.grid{display:grid;grid-template-columns:245px 1fr;gap:18px}.sidebar,.content{background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.sidebar{padding:14px;height:max-content}.nav{display:grid;gap:7px;margin-top:12px}.nav button{text-align:left;background:transparent;color:#c8cbd0;border:1px solid transparent;text-transform:none;letter-spacing:0;font:15px Georgia;padding:10px}.nav button.active{background:var(--panel2);border-color:#48515d;color:#fff}
+.content{padding:22px;min-height:440px}.content h3{font-size:1.45rem;margin:0 0 5px}.sub{color:var(--muted);font-size:.9rem;margin:0 0 20px}
+.doc{background:#e8e2d5;color:#242424;padding:20px 22px;margin:14px 0;border:1px solid #c8c0b2;box-shadow:0 5px 16px #0003;font-family:"Courier New",monospace;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.doc .stamp{color:#873e38;font-weight:bold}.suspects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.suspect{border:1px solid var(--line);background:var(--panel2);padding:13px}.suspect strong{display:block;font-size:1.05rem}.suspect small{color:var(--gold);font: .7rem Arial;text-transform:uppercase;letter-spacing:.1em}
+.note{border-left:3px solid var(--gold);padding:10px 14px;background:#262a2e;color:#d8d8d5;margin:16px 0}
+.accuse{margin-top:20px;padding:18px;background:#20252d;border:1px solid var(--line)}select{background:#101419;color:white;border:1px solid #59616c;padding:10px;font:16px Georgia;min-width:220px;margin-right:8px}
+.result{margin-top:18px;padding:16px;border:1px solid var(--line);background:#171c22}.result.good{border-color:var(--green)}.result.bad{border-color:var(--red)}
+footer{color:#7e858e;text-align:center;padding:25px;font:12px Arial}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}.suspects{grid-template-columns:1fr}.content{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="kicker">An interactive cold-case dossier</div><h1>The Midnight File</h1><p>Every new investigation reshuffles the suspects, evidence, timeline, and truth. Read closely. Nothing is handed to you.</p></div></header>
+<main>
+ <div class="topbar"><div><span class="kicker" id="caseNo">CASE 001</span> <span style="color:#858b94"> / LOCAL INVESTIGATION BUREAU</span></div><div><button class="secondary" id="newCase">New randomized case ↻</button></div></div>
+ <section class="casehead"><div class="kicker">Incident summary</div><h2 id="caseTitle"></h2><p id="brief"></p><p id="victimLine"></p></section>
+ <div class="grid">
+  <aside class="sidebar"><div class="kicker">Case file index</div><div class="nav" id="nav"></div><div class="note" style="font-size:.85rem">Detective's reminder: compare timestamps, names, extensions, and access records. A single document rarely tells the whole story.</div></aside>
+  <section class="content" id="panel" aria-live="polite"></section>
+ </div>
+</main>
+<footer>THE MIDNIGHT FILE · Fictional cases generated locally in your browser · No two new cases are intended to be alike</footer>
+<script>
+const firstNames=["Mara","Elliot","Nina","Caleb","Iris","Jonah","Tessa","Victor","June","Malcolm","Rhea","Owen","Lena","Darius","Paige","Silas","Naomi","Grant"];
+const lastNames=["Voss","Mercer","Hale","Bennett","Cross","Whitaker","Sloane","Pike","Rowe","Maddox","Ellery","Quinn","Rourke","Bishop","Frost","Keene"];
+const jobs=["Office Manager","Night Supervisor","Accountant","Facilities Technician","Research Assistant","Security Officer","Executive Assistant","Records Clerk"];
+const places=["the archive room","the west office","the records vault","the conservatory","the loading bay","the boardroom"];
+const victims=["Dr. Adrian Vale","Celia North","Martin Wren","Evelyn Shaw","Professor Leon March","Harriet Bell"];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pad=n=>String(n).padStart(2,"0");
+let state={};
+function clock(min){return `${pad(Math.floor(min/60)%24)}:${pad(min%60)}`;}
+function shuffled(a){return [...a].sort(()=>Math.random()-.5);}
+function uniquePeople(){let pool=shuffled(firstNames), surnames=shuffled(lastNames);return Array.from({length:4},(_,i)=>({name:pool[i]+" "+surnames[i],job:jobs[i+Math.floor(Math.random()*4)],ext:210+i*11+Math.floor(Math.random()*7),badge:"B-"+(4100+i*37+Math.floor(Math.random()*20))}));}
+function makeCase(){
+ const people=uniquePeople(), killerIndex=Math.floor(Math.random()*4), killer=people[killerIndex], victim=pick(victims), place=pick(places);
+ const base=20*60+Math.floor(Math.random()*100), murder=base+Math.floor(Math.random()*45), start=murder-35,end=murder+20;
+ const date=`${pick(["October","November","December","January","February"])} ${1+Math.floor(Math.random()*27)}, 202${5+Math.floor(Math.random()*2)}`;
+ const caseId=Math.floor(100+Math.random()*900);
+ const phoneRows=people.map((p,i)=>({time:clock(murder+(i-killerIndex)*13-7),from:p.ext,to:i===killerIndex?"DESK 001":String(300+Math.floor(Math.random()*90)),duration:i===killerIndex?"00:48":`0${1+Math.floor(Math.random()*4)}:${pad(Math.floor(Math.random()*60))}`,note:i===killerIndex?"Connected — handset located in victim's office":"Routine internal call"}));
+ phoneRows.push({time:clock(murder-72),from:"DESK 001",to:"OUTSIDE LINE",duration:"02:16",note:"Last outgoing call before incident"});
+ const accessRows=people.map((p,i)=>({time:clock(murder+(i-killerIndex)*17-4),badge:p.badge,person:p.name,door:i===killerIndex?"SERVICE ENTRY — SCENE CORRIDOR":pick(["MAIN LOBBY","NORTH STAIRWELL","PARKING GATE","CAFETERIA"]),event:"ACCESS GRANTED"}));
+ accessRows.push({time:clock(murder+29),badge:"UNKNOWN",person:"UNREGISTERED",door:"SERVICE ENTRY — SCENE CORRIDOR",event:"ACCESS DENIED"});
+ const innocentAlibis=people.map((p,i)=>i===killerIndex?`${p.name} claimed to be in ${pick(["the staff lounge","the parking lot","the east wing"])} alone. No witness signed the statement.`:`${p.name} was recorded at ${pick(["the front desk","the loading bay","the cafeteria","the north stairwell"])} at ${clock(murder-3+i*2)}; the location is outside the scene corridor.`);
+ const statements=people.map((p,i)=>i===killerIndex?`I never went near ${place}. I was nowhere around the service corridor after ${clock(start)}.`:`I saw nothing unusual. I was working away from ${place} during the relevant period.`);
+ const motive=pick(["a missing inheritance","a concealed audit","a disputed research patent","an erased personnel file","a threatened business deal"]);
+ state={people,killerIndex,killer,victim,place,date,murder,start,end,caseId,phoneRows,accessRows,innocentAlibis,statements,motive,solved:false,tab:"overview"};
+ document.getElementById("caseNo").textContent="CASE "+caseId;
+ document.getElementById("caseTitle").textContent=`The ${pick(["Black Ledger","Silent Corridor","Last Call","Locked Archive","Ashen Office"])} Incident`;
+ document.getElementById("brief").textContent=`On ${date}, ${victim} was found dead in ${place}. Investigators estimate the incident occurred between ${clock(start)} and ${clock(end)}. Four employees had access to the building. One is responsible.`;
+ document.getElementById("victimLine").textContent=`VICTIM: ${victim}  ·  LOCATION: ${place.toUpperCase()}  ·  POSSIBLE MOTIVE: ${motive.toUpperCase()}`;
+ renderNav();showTab("overview");
+}
+const tabs=[["overview","Case overview"],["suspects","Suspect profiles"],["phones","Phone records"],["access","Badge & access log"],["paperwork","Paperwork & alibis"],["statements","Interview transcripts"],["accuse","Make an accusation"]];
+function renderNav(){document.getElementById("nav").innerHTML=tabs.map(([id,label])=>`<button data-tab="${id}" class="${state.tab===id?"active":""}">${label}</button>`).join("");document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));}
+function doc(title,body){return `<div class="doc"><span class="stamp">CONFIDENTIAL / EVIDENCE COPY</span>\n${title}\n${"—".repeat(44)}\n${body}</div>`;}
+function showTab(tab){state.tab=tab;renderNav();let p=document.getElementById("panel"),s=state;
+ if(tab==="overview")p.innerHTML=`<h3>Start your investigation</h3><p class="sub">Read the file in any order. You will need to connect details across multiple records.</p><p>Welcome, Detective. The case has been assigned to you. Your job is not to guess who had a motive; it is to establish who had the opportunity and whose story conflicts with the records.</p><div class="note"><b>Investigation window:</b> ${clock(s.start)}–${clock(s.end)}. Treat timestamps as local 24-hour time. Phone extensions and badge numbers are unique to this case.</div><h3>What to look for</h3><ul><li>A phone call involving the victim's desk during the incident window.</li><li>A badge entry placing someone at the scene corridor.</li><li>Paperwork that identifies who owns that extension and badge.</li><li>An alibi that survives—or fails—when checked against the records.</li></ul><p>There is one intended solution. The evidence is generated together, so the records agree with the hidden answer.</p>`;
+ if(tab==="suspects")p.innerHTML=`<h3>Personnel files</h3><p class="sub">Four employees with access to the building. Their listed extension and badge ID will matter later.</p><div class="suspects">${s.people.map((x,i)=>`<div class="suspect"><small>PERSON OF INTEREST ${i+1}</small><strong>${x.name}</strong>${x.job}<p>Desk extension: <b>${x.ext}</b><br>Badge ID: <b>${x.badge}</b></p></div>`).join("")}</div>`;
+ if(tab==="phones")p.innerHTML=`<h3>Telephone switchboard export</h3><p class="sub">Recovered from the building's PBX system. Times are 24-hour local time.</p>${doc("PBX CALL DETAIL RECORD — "+s.date,`TIME       FROM       TO           DURATION   RESULT\n${s.phoneRows.sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`${r.time}    ${String(r.from).padEnd(9)}  ${String(r.to).padEnd(12)} ${r.duration.padEnd(9)} ${r.note}`).join("\n")}\n\nNOTE: DESK 001 is the victim's private office line.\nA connected call confirms that the receiving handset was answered.`)}<div class="note">Cross-reference the extension in the “Personnel files” tab. Which call is closest to the incident window, and what does its destination tell you?</div>`;
+ if(tab==="access")p.innerHTML=`<h3>Electronic access-control log</h3><p class="sub">Door controller export. Badge assignments are listed in personnel paperwork.</p>${doc("BUILDING ACCESS REPORT — "+s.date,`TIME       BADGE       REGISTERED HOLDER       DOOR / EVENT\n${s.accessRows.sort((a,b)=>a.time.localeCompare(b.time)).map(r=>`${r.time}    ${r.badge.padEnd(10)} ${r.person.padEnd(22)} ${r.door} / ${r.event}`).join("\n")}\n\nSYSTEM NOTE: A granted entry indicates the badge opened the door.\nThe service entry leads directly to the scene corridor.`)}<div class="note">A badge can be borrowed, so do not stop here. Find the matching phone record and compare the ownership paperwork.</div>`;
+ if(tab==="paperwork")p.innerHTML=`<h3>Administrative paperwork</h3><p class="sub">Three documents recovered from the victim's office and the personnel department.</p>${doc("EXHIBIT A — EXTENSION & BADGE REGISTER",`EMPLOYEE                 PHONE EXT.     BADGE ID\n${s.people.map(x=>`${x.name.padEnd(24)} ${String(x.ext).padEnd(13)} ${x.badge}`).join("\n")}\n\nAll listed equipment was assigned to the employee shown.\nNo reassignment forms were filed on the date of the incident.`)}${doc("EXHIBIT B — INCIDENT WINDOW / SECURITY MEMO",`The scene corridor is accessible through the service entry.\nThe access controller clock was checked and found accurate.\nThe victim's private office line is designated DESK 001.\nA connected call to DESK 001 during the incident window\nmust have been answered inside the victim's office.`)}${doc("EXHIBIT C — EMPLOYEE ALIBI FORMS",s.people.map((x,i)=>`${x.name}: ${s.innocentAlibis[i]}`).join("\n\n"))}<div class="note">The paperwork is designed to be read alongside both digital logs. Check whether the same employee is tied to the relevant phone extension and access badge.</div>`;
+ if(tab==="statements")p.innerHTML=`<h3>Interview transcripts</h3><p class="sub">Statements were recorded separately. Compare claims with the documentary evidence.</p>${s.people.map((x,i)=>doc(`INTERVIEW ${i+1} — ${x.name.toUpperCase()}`,`ROLE: ${x.job}\nDETECTIVE: Where were you during the incident window?\n${x.name.toUpperCase()}: "${s.statements[i]}"\n\nDETECTIVE: Did you contact the victim that evening?\n${x.name.toUpperCase()}: "Not that I can recall. I have nothing else to add."\n\n[END TRANSCRIPT]`)).join("")}`;
+ if(tab==="accuse")p.innerHTML=`<h3>Submit your conclusion</h3><p class="sub">Name the person you believe killed ${s.victim}. You can review the file before submitting.</p><div class="accuse"><label for="choice">Your accusation:</label><br><select id="choice"><option value="">— Select a suspect —</option>${s.people.map((x,i)=>`<option value="${i}">${x.name}</option>`).join("")}</select><button id="submit">Submit accusation</button><div id="verdict"></div></div><div class="note">A strong case should explain the phone record, the access log, and the paperwork—not just a suspected motive.</div>`;
+ if(tab==="accuse")document.getElementById("submit").onclick=()=>{let v=document.getElementById("choice").value,box=document.getElementById("verdict");if(v===""){box.innerHTML='<p>Please select a suspect.</p>';return}if(Number(v)===s.killerIndex){box.className="result good";box.innerHTML=`<h3>Case solved.</h3><p><b>${s.killer.name}</b> was responsible.</p><p>The decisive chain: extension ${s.killer.ext} called the victim's DESK 001 during the incident window; the call was answered inside the office. Badge ${s.killer.badge}, assigned to ${s.killer.name}, also opened the service entry leading to the scene corridor. The personnel register confirms both identifiers belonged to the same suspect, and their alibi was unsupported.</p><p>You connected the records and solved the case.</p>`}else{box.className="result bad";box.innerHTML=`<h3>That accusation does not hold.</h3><p>The evidence you have does not establish that ${s.people[Number(v)].name} was at the scene. Recheck the phone records, access log, and assignment register.</p>`}};
+}
+document.getElementById("newCase").onclick=()=>makeCase();
+makeCase();
+</script>
+</body></html>
