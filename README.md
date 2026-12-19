@@ -1,19 +1,21 @@
-# The Midnight File
+# The Midnight File — Apartment Desk Edition
 
-A self-contained, randomized browser murder-mystery game presented from a first-person viewpoint at a detective’s desk in a dim apartment. The dark room, weak desk-lamp glow, and worn desk frame the evidence interface. Each new case generates a different victim, suspects, extensions, badge IDs, timeline, phone records, access logs, paperwork, and culprit. The evidence is generated as one consistent puzzle.
+A first-person browser detective game. Sit at a dim apartment desk and pick up case papers, telephone logs, records, photos and your notebook. Each new case is randomized locally in the browser, with five suspects and a unique evidence-backed conclusion.
 
-## Play locally
-Open `index.html` in any modern browser. No install, server, API key, or account is required.
+## Run locally
+Extract this ZIP. Open `index.html` in a modern browser; no installation or server needed.
 
-## Publish on GitHub Pages
-1. Create a new public GitHub repository (for example, `the-midnight-file`).
-2. Upload `index.html` and this `README.md` to the repository's root.
-3. Open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Choose branch **main** and folder **/(root)**, then save.
-6. Wait for GitHub to publish the site. Your game will be available at the Pages URL shown in Settings → Pages.
+## Update your GitHub Pages game
+1. Extract the ZIP first. Do not upload only the ZIP.
+2. In your existing The-Midnight-File GitHub repository, upload the contents of the extracted archive directly to the root: `index.html`, `style.css`, `cases.js`, `game.js`, `README.md` and the entire `assets` folder.
+3. Commit the replacements to the same publishing branch (usually main).
+4. Settings → Pages → Deploy from a branch → main → /(root), if not already configured.
+5. Wait for deployment and refresh the published page.
 
-## Notes
-- Every new case is generated in the player's browser; there is no shared server state.
-- The intended solution is internally consistent and is revealed after a correct accusation.
-- This is a fictional deduction game, not a real-world investigative tool.
+## Cases
+Eight original case templates: lakeside cabin murder, roadside motel disappearance, yacht sabotage, theater blackmail, mountain lodge suspicious death, gallery art theft, desert camping kidnapping, passenger ferry fraud. Each location includes its own records, story, roles, motive possibilities, generated times and identifiers. Names, culprit, evidence membership and row order change per case. Locations cycle in a shuffled order during the session.
+
+## Controls
+Click/tap papers to lift them up. Use Put paper down or Escape to return to the desk. Start with the case report, cross-reference records using the registry, and submit the suspect plus three supporting record numbers. Notes persist during the current investigation. Optional synthetic rain audio is off by default.
+
+All stories and locations are fictional. Scene photos and apartment background are original generated artwork. The pictures are contextual, not decisive evidence. All eight case types use an evidence-intersection deduction mechanic, with setting-specific records. Because this is a client-side game, its solution can be inspected in browser developer tools; it is not secure multiplayer.
