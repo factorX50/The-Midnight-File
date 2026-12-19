@@ -1,4 +1,4 @@
-# The Midnight File — Photorealistic Desk Edition
+# The Midnight File — Cinematic Night Shift Edition
 
 A first-person browser detective game. Sit at a dim apartment desk and pick up case papers, telephone logs, records, photos and your notebook. Each new case is randomized locally in the browser, with five suspects and a unique evidence-backed conclusion.
 
@@ -19,3 +19,7 @@ Eight original case templates: lakeside cabin murder, roadside motel disappearan
 Click/tap the real-looking evidence pictured on the desk to lift up its readable document. Hover over the papers to identify them or toggle Show labels. On portrait phones, swipe sideways to access the entire desk. Use Put paper down or Escape to return to the desk. Start with the case report, cross-reference records using the registry, and submit the suspect plus three supporting record numbers. Notes persist during the current investigation. Optional synthetic rain audio is off by default.
 
 All stories and locations are fictional. Scene photos and the static apartment desk artwork are original generated artwork. The evidence is accessed through interactive regions over the nine visible physical document groups; picking up a document opens the generated readable copy. The pictures are contextual, not decisive evidence. All eight case types use an evidence-intersection deduction mechanic, with setting-specific records. Because this is a client-side game, its solution can be inspected in browser developer tools; it is not secure multiplayer.
+
+
+## Graphics overhaul
+The room includes animated rain on the window, a softly breathing lamp glow, adjustable lighting, cinematic vignette, and real photographed objects that animate toward the reader and back to the desk. Different document types have their own paper surfaces, typography, and print styling. Reduced-motion preferences disable visual animations. The original eight randomized case types, records and verdict logic remain intact. This is a layered, photo-based browser game rather than a fully modeled 3D room.
